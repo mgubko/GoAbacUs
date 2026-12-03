@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'GoAbacUs';
+  String get appTitle => 'Nochmalix! Ábaco';
 
   @override
   String get resetTooltip => 'Poner el ábaco a cero';

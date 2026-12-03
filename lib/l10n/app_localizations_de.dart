@@ -9,7 +9,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'GoAbacUs';
+  String get appTitle => 'Nochmalix! Abakus';
 
   @override
   String get resetTooltip => 'Abakus leeren';

@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'GoAbacUs';
+  String get appTitle => 'Nochmalix! Abacus';
 
   @override
   String get resetTooltip => 'Clear the abacus';

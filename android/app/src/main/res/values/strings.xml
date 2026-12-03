@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Short name under the icon; the full name "Nochmalix! Abacus" (Abakus, Boulier, ...)
+         is the app title and the store-listing name. -->
+    <string name="app_name">Abacus</string>
+</resources>
