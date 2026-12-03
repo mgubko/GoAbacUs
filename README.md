@@ -1,4 +1,4 @@
-# GoAbacUs
+# Nochmalix! Abacus (formerly GoAbacUs)
 
 **A learning abacus for kids 6+.** A realistic wooden school abacus (Russian *schoty*) with
 real physics and sound, step-by-step examples and school exercises in addition and subtraction.
@@ -52,7 +52,7 @@ for Google Play on a `v*` tag. Signing setup is described in Russian below
 
 ## Privacy
 
-GoAbacUs collects no data and has no Internet access in release builds.
+Nochmalix! Abacus collects no data and has no Internet access in release builds.
 See the [Privacy Policy](https://mgubko.github.io/GoAbacUs/privacy.html)
 ([source](docs/privacy.html)).
 

@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'GoAbacUs';
+  String get appTitle => 'Nochmalix! Boulier';
 
   @override
   String get resetTooltip => 'Remettre le boulier à zéro';
