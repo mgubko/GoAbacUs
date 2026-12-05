@@ -138,7 +138,6 @@ class _AbacusScreenState extends State<AbacusScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    const ink = Color(0xFF402A1A);
     return Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(
@@ -155,32 +154,10 @@ class _AbacusScreenState extends State<AbacusScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 6, 6, 0),
                 child: Row(
                   children: [
-                    // The number shrinks to fit, so the buttons always stay
-                    // on screen (10 full rows give 11 111 111 110).
-                    // Its height is fixed, so a shrinking number does not
-                    // lift the abacus.
-                    Expanded(
-                      child: Container(
-                        height: 48,
-                        alignment: Alignment.centerLeft,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: ValueListenableBuilder<int>(
-                            valueListenable: _controller.value,
-                            builder: (context, v, _) => Text(
-                              formatNumber(v),
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 40,
-                                fontWeight: FontWeight.w700,
-                                color: ink,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    // No total number here: each wire's digit stands next
+                    // to it, and on a phone the total shrank to a tiny
+                    // duplicate (Mikhail, 05.12.2026).
+                    const Spacer(),
                     _tool(
                       Icons.menu_book_outlined,
                       t.menuTutorial,
