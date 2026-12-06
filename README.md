@@ -58,8 +58,8 @@ for Google Play on a `v*` tag. Signing setup is described in Russian below
 ## Privacy
 
 Nochmalix! Abacus collects no data and has no Internet access in release builds.
-See the [Privacy Policy](https://mgubko.github.io/GoAbacUs/privacy.html)
-([source](docs/privacy.html)).
+See the [Privacy Policy](https://abacus.nochmalix.com/privacy/)
+(source: [mgubko/nochmalix-site](https://github.com/mgubko/nochmalix-site)).
 
 ## License
 
