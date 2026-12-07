@@ -29,7 +29,12 @@ UI languages: English, Deutsch, Français, Español, Русский.
 
 ## Install
 
-- **Google Play:** coming soon.
+- **Google Play:** closed testing. To join now (Android), join the
+  [testers group](https://groups.google.com/g/smartsolutions-testers), then tap
+  “Become a tester” on the [Play test page](https://play.google.com/apps/testing/com.goabacus.app)
+  with the same Google account and install the app from
+  [Google Play](https://play.google.com/store/apps/details?id=com.goabacus.app).
+- **Website:** [abacus.nochmalix.com](https://abacus.nochmalix.com/).
 - **Android APK:** download from [Releases](https://github.com/mgubko/GoAbacUs/releases),
   or the `goabacus-debug-apk` artifact of the latest
   [Android build](https://github.com/mgubko/GoAbacUs/actions/workflows/android.yml) run.
@@ -53,8 +58,7 @@ for Google Play on a `v*` tag. Signing setup is described in Russian below
 ## Privacy
 
 Nochmalix! Abacus collects no data and has no Internet access in release builds.
-See the [Privacy Policy](https://mgubko.github.io/GoAbacUs/privacy.html)
-([source](docs/privacy.html)).
+See the [Privacy Policy](https://abacus.nochmalix.com/privacy/).
 
 ## License
 
