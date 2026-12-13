@@ -2,7 +2,7 @@ name: Deploy to Google Play
 
 # Manual only: Actions > Deploy to Google Play > Run workflow.
 #   int  -> internal testing track
-#   main -> production track
+#   main -> production track (main branch only)
 # Builds one signed release AAB (no APK) from the chosen branch and uploads
 # it with the Play Developer API. versionName = `version:` in pubspec.yaml
 # (without +N); versionCode = highest code Play already has for the app + 1.
@@ -36,6 +36,11 @@ jobs:
       KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
+      - name: Production only from main
+        if: inputs.track == 'main' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production builds come from the main branch (this run: $GITHUB_REF)"
+          exit 1
       - name: Secrets present
         run: |
           missing=
