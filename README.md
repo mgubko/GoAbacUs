@@ -35,9 +35,6 @@ UI languages: English, Deutsch, Français, Español, Русский.
   with the same Google account and install the app from
   [Google Play](https://play.google.com/store/apps/details?id=com.goabacus.app).
 - **Website:** [abacus.nochmalix.com](https://abacus.nochmalix.com/).
-- **Android APK:** download from [Releases](https://github.com/mgubko/GoAbacUs/releases),
-  or the `goabacus-debug-apk` artifact of the latest
-  [Android build](https://github.com/mgubko/GoAbacUs/actions/workflows/android.yml) run.
 - **iPad / iPhone:** unsigned `.ipa` from the
   [iOS build](https://github.com/mgubko/GoAbacUs/actions/workflows/ios.yml) workflow,
   to sideload with Sideloadly or AltStore.
@@ -50,10 +47,10 @@ flutter test
 flutter run            # on a connected tablet or phone
 ```
 
-CI (`.github/workflows/android.yml`) builds a debug APK on every push and a signed AAB + APK
-for Google Play on a `v*` tag. Signing setup is described in Russian below
-(*Подпись релиза*): run `tool/make_upload_key.sh` once and add the four
-`ANDROID_KEY*` secrets.
+CI (`.github/workflows/android.yml`) analyzes and tests every push. Store builds are manual:
+*Actions → Deploy to Google Play → Run workflow*, track `int` (internal testing) or `main`
+(production). It builds a signed AAB and uploads it with the Play Developer API. Setup is
+described in Russian below (*Подпись релиза*).
 
 ## Privacy
 
@@ -125,15 +122,23 @@ flutter run                 # на подключённом планшете
 
 `.github/workflows/android.yml`:
 
-- каждый push и PR: анализ, тесты и **debug APK** (артефакт `goabacus-debug-apk`);
-- тег `v1.2.3` или ручной запуск: **подписанные AAB (для Google Play) и APK**,
-  артефакт `goabacus-release`; для тега ещё и GitHub Release с файлами.
+- каждый push и PR: анализ и тесты, без APK.
+
+`.github/workflows/deploy-play.yml` (только вручную: *Actions → Deploy to Google Play →
+Run workflow*, выбрать ветку и трек):
+
+- `int` → внутреннее тестирование (internal testing), `main` → рабочая версия (production);
+- собирает один **подписанный AAB** и загружает его в Google Play через Play Developer API;
+- версия: `versionName` = `version:` из `pubspec.yaml` (без `+N`), `versionCode` = самый
+  большой код, который уже есть в Play для приложения, + 1. Новую версию для людей
+  задаёте в `pubspec.yaml`, коды считаются сами;
+- если приложение ещё ни разу не публиковалось, Play принимает только черновик: тогда
+  выпуск создаётся как draft, и его нужно отправить в Play Console.
 
 #### iPad / iPhone
 
 `.github/workflows/ios.yml` собирает **неподписанный .ipa** (артефакт
-`goabacus-ios-unsigned`) по тегу `v*` или вручную: *Actions → iOS build → Run workflow*.
-macOS-сборка в приватном репозитории тратит минуты Actions в 10 раз быстрее, поэтому не на каждый push.
+`goabacus-ios-unsigned`, хранится 3 дня) только вручную: *Actions → iOS build → Run workflow*.
 
 Установить неподписанный .ipa на iPad можно через Sideloadly или AltStore с вашим Apple ID
 (бесплатный аккаунт: приложение работает 7 дней, потом переустановить).
@@ -145,7 +150,12 @@ macOS-сборка в приватном репозитории тратит м�
    Сохраните `.jks` и пароль в надёжном месте, в репозиторий их не кладите.
 2. Добавьте секреты в *Settings → Secrets and variables → Actions*:
    `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-3. Выпуск версии: `git tag v0.1.0 && git push origin v0.1.0`.
+3. Для загрузки в Play: сервисный аккаунт Google Cloud с включённым Google Play Android
+   Developer API; в Play Console (*Пользователи и разрешения*) пригласите его к приложению
+   с правом выпускать в тестовые треки и в рабочую версию. JSON-ключ целиком положите в
+   секрет `PLAY_SERVICE_ACCOUNT_JSON`.
+4. Первый AAB нового приложения загружается в Play Console вручную (API не умеет
+   создавать приложение), дальше всё через *Deploy to Google Play*.
 
 В Google Play включите Play App Signing: Google хранит ключ подписи приложения,
 а этот ключ используется только для загрузки.

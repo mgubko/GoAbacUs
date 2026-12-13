@@ -1,11 +1,8 @@
 name: iOS build
 
-# macOS runners cost 10x Linux minutes on private repositories, so iOS builds
-# run only on version tags or when started by hand (Actions > iOS build >
-# Run workflow), not on every push.
+# macOS runners cost 10x Linux minutes, so iOS builds run only when started
+# by hand (Actions > iOS build > Run workflow).
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 env:
@@ -34,4 +31,4 @@ jobs:
         with:
           name: goabacus-ios-unsigned
           path: dist/goabacus-unsigned.ipa
-          retention-days: 30
+          retention-days: 3

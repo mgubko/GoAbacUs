@@ -1,0 +1,99 @@
+name: Deploy to Google Play
+
+# Manual only: Actions > Deploy to Google Play > Run workflow.
+#   int  -> internal testing track
+#   main -> production track (main branch only)
+# Builds one signed release AAB (no APK) from the chosen branch and uploads
+# it with the Play Developer API. versionName = `version:` in pubspec.yaml
+# (without +N); versionCode = highest code Play already has for the app + 1.
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'int = internal testing, main = production'
+        type: choice
+        options: [int, main]
+        default: int
+
+concurrency:
+  group: play-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.35.7'
+
+jobs:
+  deploy:
+    name: Abacus -> ${{ inputs.track == 'main' && 'production' || 'internal testing' }}
+    runs-on: ubuntu-latest
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Production only from main
+        if: inputs.track == 'main' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production builds come from the main branch (this run: $GITHUB_REF)"
+          exit 1
+      - name: Secrets present
+        run: |
+          missing=
+          for s in PLAY_SERVICE_ACCOUNT_JSON KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
+            [ -n "${!s}" ] || missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (KEYSTORE_* = ANDROID_KEYSTORE_*, KEY_ALIAS = ANDROID_KEY_ALIAS)"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'google-auth>=2,<3' 'requests>=2,<3'
+      - name: Package and version
+        id: v
+        run: |
+          pkg=$(grep -oP 'applicationId = "\K[^"]+' android/app/build.gradle.kts)
+          name=$(grep -oP '^version:\s*\K[0-9.]+' pubspec.yaml)
+          code=$(python3 tool/play_deploy.py next-code --package "$pkg")
+          echo "Package $pkg, version $name ($code)"
+          { echo "pkg=$pkg"; echo "name=$name"; echo "code=$code"; } >> "$GITHUB_OUTPUT"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Restore signing key
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat > android/key.properties <<PROPS
+          storeFile=upload-keystore.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}
+          PROPS
+      - name: Signed AAB
+        run: flutter build appbundle --release --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.code }}
+      - name: Upload to Google Play
+        run: |
+          python3 tool/play_deploy.py upload --package ${{ steps.v.outputs.pkg }} \
+            --aab build/app/outputs/bundle/release/app-release.aab \
+            --track ${{ inputs.track == 'main' && 'production' || 'internal' }} \
+            --name "${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})"
+      - name: Remove signing key
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
