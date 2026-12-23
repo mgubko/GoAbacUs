@@ -86,5 +86,7 @@
   "menuSound": "Ton",
   "menuLanguage": "Sprache",
   "languageSystem": "Wie auf dem Gerät",
-  "backToTutorial": "Zurück zur Anleitung"
+  "backToTutorial": "Zurück zur Anleitung",
+  "updateReady": "Eine neue Version ist da. Neu starten, um zu aktualisieren?",
+  "updateRestart": "Aktualisieren"
 }

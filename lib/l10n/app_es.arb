@@ -86,5 +86,7 @@
   "menuSound": "Sonido",
   "menuLanguage": "Idioma",
   "languageSystem": "Como en el dispositivo",
-  "backToTutorial": "Volver al tutorial"
+  "backToTutorial": "Volver al tutorial",
+  "updateReady": "Hay una versión nueva. ¿Reiniciar para actualizar?",
+  "updateRestart": "Actualizar"
 }

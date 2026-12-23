@@ -86,5 +86,7 @@
   "menuSound": "Звук",
   "menuLanguage": "Язык",
   "languageSystem": "Как в системе",
-  "backToTutorial": "Вернуться к обучению"
+  "backToTutorial": "Вернуться к обучению",
+  "updateReady": "Есть новая версия. Перезапустить, чтобы обновить?",
+  "updateRestart": "Обновить"
 }

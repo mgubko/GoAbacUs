@@ -329,4 +329,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backToTutorial => 'Retour au tutoriel';
+
+  @override
+  String get updateReady =>
+      'Une nouvelle version est prête. Redémarrer pour mettre à jour ?';
+
+  @override
+  String get updateRestart => 'Mettre à jour';
 }

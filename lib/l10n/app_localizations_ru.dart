@@ -332,4 +332,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backToTutorial => 'Вернуться к обучению';
+
+  @override
+  String get updateReady => 'Есть новая версия. Перезапустить, чтобы обновить?';
+
+  @override
+  String get updateRestart => 'Обновить';
 }

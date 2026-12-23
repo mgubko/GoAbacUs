@@ -30,3 +30,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - name: play_update (in-app updates from Google Play)
+        working-directory: packages/play_update
+        run: |
+          flutter pub get
+          flutter test

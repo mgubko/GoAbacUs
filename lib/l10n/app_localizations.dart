@@ -625,6 +625,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the tutorial'**
   String get backToTutorial;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready. Restart to update?'**
+  String get updateReady;
+
+  /// No description provided for @updateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateRestart;
 }
 
 class _AppLocalizationsDelegate

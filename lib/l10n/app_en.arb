@@ -235,5 +235,7 @@
   "menuSound": "Sound",
   "menuLanguage": "Language",
   "languageSystem": "As on the device",
-  "backToTutorial": "Back to the tutorial"
+  "backToTutorial": "Back to the tutorial",
+  "updateReady": "A new version is ready. Restart to update?",
+  "updateRestart": "Update"
 }
