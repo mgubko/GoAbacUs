@@ -14,6 +14,11 @@ on:
         type: choice
         options: [int, main]
         default: int
+      update_priority:
+        description: 'In-app update priority (0-3 = the app offers the update and downloads it in the background; 4 = full-screen update, asked again a day later if skipped; 5 = full-screen at every start until installed)'
+        type: choice
+        options: ['0', '1', '2', '3', '4', '5']
+        default: '0'
 
 concurrency:
   group: play-deploy
@@ -88,11 +93,20 @@ jobs:
           PROPS
       - name: Signed AAB
         run: flutter build appbundle --release --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.code }}
+      - name: The app asks for no internet permission
+        run: |
+          m=$(find build -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
+          echo "Merged manifest: $m"
+          [ -n "$m" ] || { echo "::error::Merged release manifest not found"; exit 1; }
+          if grep -q 'android.permission.INTERNET' "$m"; then
+            echo "::error::The release app must not request INTERNET"; exit 1
+          fi
       - name: Upload to Google Play
         run: |
           python3 tool/play_deploy.py upload --package ${{ steps.v.outputs.pkg }} \
             --aab build/app/outputs/bundle/release/app-release.aab \
             --track ${{ inputs.track == 'main' && 'production' || 'internal' }} \
+            --priority ${{ inputs.update_priority }} \
             --name "${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})"
       - name: Remove signing key
         if: always()

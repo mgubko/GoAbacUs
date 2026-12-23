@@ -49,7 +49,10 @@ flutter run            # on a connected tablet or phone
 
 CI (`.github/workflows/android.yml`) analyzes and tests every push. Store builds are manual:
 *Actions → Deploy to Google Play → Run workflow*, track `int` (internal testing) or `main`
-(production). It builds a signed AAB and uploads it with the Play Developer API. Setup is
+(production). It builds a signed AAB and uploads it with the Play Developer API.
+Installed from Google Play, the app offers new versions itself (`packages/play_update`, Play
+In-App Updates): Play asks, downloads in the background, then the app offers a restart. It
+never interrupts an exercise, an example or the tutorial. Setup is
 described in Russian below (*Подпись релиза*).
 
 ## Privacy
@@ -132,6 +135,11 @@ Run workflow*, выбрать ветку и трек):
 - версия: `versionName` = `version:` из `pubspec.yaml` (без `+N`), `versionCode` = самый
   большой код, который уже есть в Play для приложения, + 1. Новую версию для людей
   задаёте в `pubspec.yaml`, коды считаются сами;
+- `update_priority`: насколько настойчиво приложение предлагает эту версию. 0–3 (обычно 0):
+  раз в день Google Play спрашивает, скачивает в фоне, затем приложение предлагает
+  перезапуск; 4: обновление на весь экран, после отказа повтор через день; 5: на весь экран
+  при каждом запуске, пока не обновят. Работает только в сборке, установленной из Google
+  Play (внутреннее тестирование подходит);
 - если приложение ещё ни разу не публиковалось, Play принимает только черновик: тогда
   выпуск создаётся как draft, и его нужно отправить в Play Console.
 

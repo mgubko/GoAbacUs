@@ -76,7 +76,7 @@ def next_code(s, pkg):
     return max(codes, default=0) + 1
 
 
-def release(s, pkg, aab, track, name, status):
+def release(s, pkg, aab, track, name, status, priority=0):
     edit = new_edit(s, pkg)
     base = f'{API}/{pkg}/edits/{edit}'
     try:
@@ -96,7 +96,15 @@ def release(s, pkg, aab, track, name, status):
             f'{base}/tracks/{track}',
             json={
                 'track': track,
-                'releases': [{'name': name, 'versionCodes': [code], 'status': status}],
+                'releases': [
+                    {
+                        'name': name,
+                        'versionCodes': [code],
+                        'status': status,
+                        # How hard the apps push this version (play_update).
+                        'inAppUpdatePriority': priority,
+                    }
+                ],
             },
         )
         call(s, 'POST', f'{base}:commit')
@@ -116,6 +124,8 @@ def main():
     u.add_argument('--aab', required=True)
     u.add_argument('--track', required=True, choices=['internal', 'production'])
     u.add_argument('--name', required=True)
+    u.add_argument('--priority', type=int, default=0, choices=range(6),
+                   help='in-app update priority 0-5 (packages/play_update)')
     a = p.parse_args()
 
     s = session()
@@ -125,7 +135,7 @@ def main():
 
     status = 'completed'
     try:
-        code = release(s, a.package, a.aab, a.track, a.name, status)
+        code = release(s, a.package, a.aab, a.track, a.name, status, a.priority)
     except ApiError as e:
         # An app that was never published accepts only draft releases.
         if 'draft' not in e.text.lower():
@@ -133,7 +143,7 @@ def main():
         status = 'draft'
         print('::warning::Play accepts only a draft release for this app (not published yet). '
               'Roll it out in Play Console.', file=sys.stderr)
-        code = release(s, a.package, a.aab, a.track, a.name, status)
+        code = release(s, a.package, a.aab, a.track, a.name, status, a.priority)
     print(f'Uploaded {a.package} versionCode {code} to {a.track} ({status})')
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:play_update/play_update.dart';
 
 import 'arith/exercise.dart';
 import 'arith/plan.dart';
@@ -11,6 +12,10 @@ import 'ui/example_panel.dart';
 import 'ui/exercise_ui.dart';
 import 'ui/language.dart';
 import 'ui/tutorial.dart';
+import 'ui/update_card.dart';
+
+/// Tells the abacus screen when a sheet, a dialog or the tutorial is closed.
+final routes = RouteObserver<ModalRoute<void>>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +29,10 @@ Future<void> main() async {
 }
 
 class GoAbacusApp extends StatelessWidget {
-  const GoAbacusApp({super.key});
+  const GoAbacusApp({super.key, this.updateBackend});
+
+  /// Stands in for Google Play in tests.
+  final UpdateBackend? updateBackend;
 
   @override
   Widget build(BuildContext context) {
@@ -45,30 +53,94 @@ class GoAbacusApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6B3E22)),
         scaffoldBackgroundColor: const Color(0xFFE9DCC6),
       ),
-      home: const AbacusScreen(),
+      navigatorObservers: [routes],
+      home: AbacusScreen(updateBackend: updateBackend),
     );
   }
 }
 
 class AbacusScreen extends StatefulWidget {
-  const AbacusScreen({super.key});
+  const AbacusScreen({super.key, this.updateBackend});
+
+  /// Stands in for Google Play in tests.
+  final UpdateBackend? updateBackend;
 
   @override
   State<AbacusScreen> createState() => _AbacusScreenState();
 }
 
-class _AbacusScreenState extends State<AbacusScreen> {
+class _AbacusScreenState extends State<AbacusScreen> with RouteAware {
   final _controller = AbacusController();
+
+  /// Newer versions from Google Play (Android release builds only). Play
+  /// talks to the app through the Play Store app, so the abacus still needs
+  /// no INTERNET permission.
+  late final _updater = PlayUpdater(
+    onReady: _offerRestart,
+    canPrompt: () => _idle,
+    backend: widget.updateBackend,
+    enabled: widget.updateBackend == null ? null : true,
+  );
+
+  /// Nothing lies over the abacus: no sheet, dialog or tutorial.
+  var _onTop = true;
+
+  /// An update never interrupts exercises, an example or the tutorial.
+  bool get _idle =>
+      _onTop && _controller.exercise == null && !_controller.playing;
+  var _wasIdle = true;
 
   @override
   void initState() {
     super.initState();
     _controller.sound.init();
     _controller.tilt.start();
+    _controller.changes.addListener(_idleChanged);
+    _updater.start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) routes.subscribe(this, route);
+  }
+
+  @override
+  void didPushNext() {
+    _onTop = false;
+    _idleChanged();
+  }
+
+  @override
+  void didPopNext() {
+    _onTop = true;
+    _idleChanged();
+  }
+
+  /// Free again is a good moment for an update; busy takes the offer away.
+  void _idleChanged() {
+    if (_idle == _wasIdle) return;
+    _wasIdle = _idle;
+    if (_idle) {
+      _updater.check();
+    } else if (_restartOffered) {
+      setState(() => _restartOffered = false);
+    }
+  }
+
+  /// The update is downloaded and waits for a restart.
+  var _restartOffered = false;
+
+  void _offerRestart() {
+    if (mounted) setState(() => _restartOffered = true);
   }
 
   @override
   void dispose() {
+    routes.unsubscribe(this);
+    _updater.dispose();
+    _controller.changes.removeListener(_idleChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -245,6 +317,24 @@ class _AbacusScreenState extends State<AbacusScreen> {
                                       : null,
                                 ),
                         ),
+                        if (_restartOffered)
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: math.max(
+                              ExercisePanel.slotHeight,
+                              ExamplePanel.slotHeight,
+                            ),
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: UpdateCard(
+                                onRestart: _updater.install,
+                                onClose: () =>
+                                    setState(() => _restartOffered = false),
+                              ),
+                            ),
+                          ),
                       ],
                     );
                   },

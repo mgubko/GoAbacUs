@@ -1,0 +1,20 @@
+name: play_update
+description: Asks Google Play for a newer version of the app and offers it in the app (Play In-App Updates). Android release builds installed from Play only.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.2
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 5.x needs Flutter 3.44; the apps build with 3.35.
+  in_app_update: ^4.2.5
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
