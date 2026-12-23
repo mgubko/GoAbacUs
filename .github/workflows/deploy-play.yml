@@ -95,7 +95,8 @@ jobs:
         run: flutter build appbundle --release --build-name=${{ steps.v.outputs.name }} --build-number=${{ steps.v.outputs.code }}
       - name: The app asks for no internet permission
         run: |
-          m=$(find build -path '*release*' -name AndroidManifest.xml | grep -i merged | head -1)
+          # build/app only: every plugin has a merged manifest of its own.
+          m=$(find build/app -path '*/merged_manifest/release/*' -name AndroidManifest.xml | head -1)
           echo "Merged manifest: $m"
           [ -n "$m" ] || { echo "::error::Merged release manifest not found"; exit 1; }
           if grep -q 'android.permission.INTERNET' "$m"; then
