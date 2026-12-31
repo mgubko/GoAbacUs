@@ -14,6 +14,10 @@ on:
         type: choice
         options: [int, main]
         default: int
+      upload:
+        description: 'Upload to Google Play (off: only build the signed AAB and attach it to the run for 3 days)'
+        type: boolean
+        default: true
       update_priority:
         description: 'In-app update priority (0-3 = the app offers the update and downloads it in the background; 4 = full-screen update, asked again a day later if skipped; 5 = full-screen at every start until installed)'
         type: choice
@@ -103,12 +107,20 @@ jobs:
             echo "::error::The release app must not request INTERNET"; exit 1
           fi
       - name: Upload to Google Play
+        if: inputs.upload
         run: |
           python3 tool/play_deploy.py upload --package ${{ steps.v.outputs.pkg }} \
             --aab build/app/outputs/bundle/release/app-release.aab \
             --track ${{ inputs.track == 'main' && 'production' || 'internal' }} \
             --priority ${{ inputs.update_priority }} \
             --name "${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})"
+      - name: AAB for a manual upload
+        if: ${{ !inputs.upload }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: abacus-${{ steps.v.outputs.name }}-${{ steps.v.outputs.code }}-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 3
       - name: Remove signing key
         if: always()
         run: rm -f android/app/upload-keystore.jks android/key.properties
