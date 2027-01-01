@@ -30,7 +30,7 @@ UI languages: English, Deutsch, Français, Español, Русский.
 ## Install
 
 - **Google Play:** closed testing. To join now (Android), join the
-  [testers group](https://groups.google.com/g/smartsolutions-testers), then tap
+  [testers group](https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fgroups.google.com%2Fg%2Fsmartsolutions-testers%2Fabout), then tap
   “Become a tester” on the [Play test page](https://play.google.com/apps/testing/com.goabacus.app)
   with the same Google account and install the app from
   [Google Play](https://play.google.com/store/apps/details?id=com.goabacus.app).
